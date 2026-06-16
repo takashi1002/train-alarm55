@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="乗り過ごし防止">
+<meta name="theme-color" content="#1D9E75">
+<title>乗り過ごし防止アラーム</title>
+
+<!-- PWA manifest (inline via JS) -->
+<script>
+const manifestData = {
+  name: "乗り過ごし防止アラーム",
+  short_name: "乗り過ごし防止",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#ffffff",
+  theme_color: "#1D9E75",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231D9E75'/><text y='72' x='50' text-anchor='middle' font-size='60'>🚃</text></svg>", sizes: "192x192", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+document.write('<link rel="manifest" href="'+manifestURL+'">');
+</script>
+
+<!-- Apple touch icon (SVG → data URI) -->
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAACXBIWXMAAAsTAAALEwEAmpwYAAAF8mlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgOS4wLWMwMDEgNzkuMTQ3NTkzLCAyMDIzLzAzLzIzLTA4OjU2OjM3ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdFJlZj0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlUmVmIyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjQuNiAoTWFjaW50b3NoKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDo4MDg0MTg5OC1mZGVhLTQxNDktOTYwOS0xZDI1YjNiN2EyYzkiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6ODA4NDE4OTgtZmRlYS00MTQ5LTk2MDktMWQyNWIzYjdhMmM5Ij4gPHhtcE1NOkRlcml2ZWRGcm9tIHN0UmVmOmluc3RhbmNlSUQ9InhtcC5paWQ6ODA4NDE4OTgtZmRlYS00MTQ5LTk2MDktMWQyNWIzYjdhMmM5IiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjgwODQxODk4LWZkZWEtNDE0OS05NjA5LTFkMjViM2I3YTJjOSIvPiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/PgAAABl0RVh0U29mdHdhcmUAQWRvYmUgSW1hZ2VSZWFkeXHJZTwAAANeSURBVHja7NoxAQAADMOg+TfdycgDGhIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAHAAIMAAAFsKSHAAAAAElFTkSuQmCC">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif}
+:root{
+  --green:#1D9E75;--green-bg:#E1F5EE;--green-text:#085041;
+  --bg:#ffffff;--bg2:#f5f5f5;--bg3:#eeeeee;
+  --text:#111111;--text2:#555555;--text3:#888888;
+  --border:#e0e0e0;--border2:#cccccc;
+  --red:#E24B4A;--red-bg:#FCEBEB;--red-text:#501313;
+  --blue:#378ADD;--blue-bg:#E6F1FB;--blue-text:#042C53;
+  --radius:12px;--radius-sm:8px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+    --text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;
+    --border:#3a3a3c;--border2:#48484a;
+    --green-bg:#0a3028;--green-text:#5DCAA5;
+    --blue-bg:#0c2040;--blue-text:#85B7EB;
+    --red-bg:#3a1010;--red-text:#F09595;
+  }
+}
+
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg2);display:flex;flex-direction:column}
+.safe-top{height:env(safe-area-inset-top)}
+.safe-bottom{height:env(safe-area-inset-bottom)}
+
+/* ヘッダー */
+.header{background:var(--bg);padding:12px 16px 10px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:100}
+.header-icon{width:32px;height:32px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.header-icon svg{width:18px;height:18px;fill:white}
+.header-title{font-size:16px;font-weight:600;color:var(--text)}
+.header-sub{font-size:11px;color:var(--text3);margin-top:1px}
+
+/* タブバー */
+.tab-bar{background:var(--bg);border-bottom:0.5px solid var(--border);display:flex;padding:0 8px;position:sticky;top:54px;z-index:99}
+.tab{flex:1;padding:10px 4px 9px;border:none;background:transparent;font-size:13px;color:var(--text3);cursor:pointer;font-family:inherit;border-bottom:2px solid transparent;transition:all .15s}
+.tab.active{color:var(--green);border-bottom-color:var(--green);font-weight:600}
+
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+.section{display:none}.section.active{display:block}
+
+/* カード */
+.card{background:var(--bg);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;border:0.5px solid var(--border)}
+.card-title{font-size:12px;font-weight:600;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px}
+
+/* ステータス */
+.status-hero{background:var(--bg);border-radius:var(--radius);padding:20px 16px;margin-bottom:10px;border:0.5px solid var(--border);text-align:center}
+.status-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;margin-bottom:12px}
+.badge-idle{background:var(--bg3);color:var(--text3)}
+.badge-active{background:var(--green-bg);color:var(--green-text)}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge-active .badge-dot{animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.dist-num{font-size:44px;font-weight:700;color:var(--text);letter-spacing:-1px;line-height:1}
+.dist-unit{font-size:16px;color:var(--text3);margin-left:2px}
+.status-eta{font-size:14px;color:var(--text2);margin-top:6px}
+.cond-pills{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.cond-pill{font-size:12px;padding:4px 10px;border-radius:20px;background:var(--bg3);color:var(--text2);display:flex;align-items:center;gap:4px}
+.cond-pill svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+
+/* 目的地選択 */
+select{width:100%;padding:11px 12px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);font-size:15px;font-family:inherit;background:var(--bg);color:var(--text);-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.gps-row{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border)}
+.gps-dot{width:8px;height:8px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.gps-dot.ok{background:var(--green);animation:pulse 2s infinite}
+.gps-text{font-size:12px;color:var(--text3);flex:1}
+.btn-gps{padding:6px 12px;font-size:12px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:transparent;color:var(--text2);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.btn-gps svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0}
+
+/* 条件カード */
+.cond-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.cond-row:last-child{border-bottom:none}
+.cond-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cond-icon svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.cond-icon.dist{background:var(--blue-bg);color:var(--blue)}
+.cond-icon.time{background:var(--green-bg);color:var(--green)}
+.cond-main{flex:1}
+.cond-label{font-size:13px;color:var(--text)}
+.cond-val{font-size:12px;color:var(--text3)}
+.cond-num{font-size:18px;font-weight:600;color:var(--text)}
+
+/* ボタン */
+.btn-start{width:100%;padding:15px;font-size:16px;font-weight:600;background:var(--green);color:#fff;border:none;border-radius:var(--radius);cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;-webkit-appearance:none}
+.btn-start:disabled{opacity:.35;cursor:not-allowed}
+.btn-start svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.btn-stop{width:100%;padding:15px;font-size:16px;font-weight:600;background:var(--red-bg);color:var(--red);border:1.5px solid var(--red);border-radius:var(--radius);cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;-webkit-appearance:none}
+.btn-stop svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* ログ */
+.log-item{display:flex;gap:10px;padding:7px 0;border-bottom:0.5px solid var(--border);font-size:12px}
+.log-item:last-child{border-bottom:none}
+.log-time{color:var(--text3);flex-shrink:0;font-variant-numeric:tabular-nums;width:42px}
+.log-text{color:var(--text2);line-height:1.5}
+.empty{text-align:center;padding:24px 0;color:var(--text3);font-size:13px}
+
+/* 駅リスト */
+.station-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:0.5px solid var(--border);cursor:pointer}
+.station-item:last-child{border-bottom:none}
+.st-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.st-name{font-size:15px;font-weight:500;color:var(--text)}
+.st-meta{font-size:12px;color:var(--text3);margin-top:2px}
+.st-count{font-size:11px;color:var(--text3);margin-left:auto;text-align:right;flex-shrink:0}
+.btn-del{background:none;border:none;padding:6px;color:var(--text3);cursor:pointer}
+.btn-del svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;display:block}
+input[type=text]{width:100%;padding:11px 12px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);font-size:15px;font-family:inherit;background:var(--bg);color:var(--text);outline:none;-webkit-appearance:none}
+input[type=text]:focus{border-color:var(--green)}
+.search-results-list{margin-top:8px;border-radius:var(--radius-sm);overflow:hidden;border:0.5px solid var(--border)}
+.sr-item{display:flex;align-items:center;padding:12px 14px;background:var(--bg);border-bottom:0.5px solid var(--border);cursor:pointer}
+.sr-item:last-child{border-bottom:none}
+.sr-item:active{background:var(--bg3)}
+.sr-name{font-size:15px;color:var(--text);flex:1}
+.sr-line{font-size:11px;color:var(--text3);text-align:right;max-width:120px}
+
+/* 設定 */
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:0.5px solid var(--border)}
+.set-row:last-child{border-bottom:none}
+.set-label{font-size:15px;color:var(--text)}
+.set-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.toggle{width:51px;height:31px;background:var(--bg3);border-radius:16px;position:relative;cursor:pointer;transition:background .2s;border:none;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;width:27px;height:27px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.toggle.on::after{left:22px}
+.slider-row{margin-top:6px}
+.slider-row label{font-size:13px;color:var(--text2);display:flex;justify-content:space-between;margin-bottom:6px}
+.slider-row label span{font-weight:600;color:var(--text)}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:var(--bg3);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--green);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.btn-test{width:100%;padding:13px;font-size:15px;border:0.5px solid var(--border2);border-radius:var(--radius);background:transparent;color:var(--text);cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-test svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* アラートモーダル */
+.alert-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:24px}
+.alert-backdrop.show{display:flex}
+.alert-modal{background:var(--bg);border-radius:20px;padding:32px 24px;text-align:center;width:100%;max-width:320px}
+.alert-emoji{font-size:56px;margin-bottom:16px;line-height:1;animation:shake .5s ease .2s}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}}
+.alert-h{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px}
+.alert-body{font-size:15px;color:var(--text2);line-height:1.7;margin-bottom:24px}
+.alert-body strong{color:var(--text);font-weight:700}
+.alert-ok{width:100%;padding:14px;background:var(--green);color:#fff;border:none;border-radius:var(--radius);font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* 駅登録モーダル */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;align-items:flex-end}
+.modal-backdrop.show{display:flex}
+.modal-sheet{background:var(--bg);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));width:100%}
+.modal-handle{width:40px;height:4px;background:var(--bg3);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--text3);margin-bottom:16px}
+.label-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.label-chip{padding:10px 6px;text-align:center;border:0.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;cursor:pointer;color:var(--text);background:var(--bg);transition:all .15s}
+.label-chip.sel{background:var(--green-bg);color:var(--green-text);border-color:var(--green);font-weight:600}
+.modal-actions{display:flex;gap:10px;margin-top:12px}
+.modal-actions button{flex:1;padding:13px;border-radius:var(--radius);font-size:15px;cursor:pointer;font-family:inherit;font-weight:600}
+.btn-cancel{background:var(--bg3);border:none;color:var(--text2)}
+.btn-save-m{background:var(--green);color:#fff;border:none}
+
+/* iOS追加案内 */
+.ios-banner{background:var(--blue-bg);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start}
+.ios-banner svg{width:20px;height:20px;stroke:var(--blue);fill:none;stroke-width:2;flex-shrink:0;margin-top:1px}
+.ios-banner-text{font-size:13px;color:var(--blue-text);line-height:1.6}
+.ios-banner-text strong{font-weight:700}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="safe-top"></div>
+  
+  <div class="header">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="3"/><path d="M7 17v2M17 17v2M3 10h18" stroke="white" stroke-width="1.5" fill="none"/><circle cx="8" cy="14" r="1" fill="white"/><circle cx="16" cy="14" r="1" fill="white"/></svg>
+    </div>
+    <div>
+      <div class="header-title">乗り過ごし防止アラーム</div>
+      <div class="header-sub" id="dest-header-sub">目的駅を選択してください</div>
+    </div>
+  </div>
+  
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('monitor')">モニター</button>
+    <button class="tab" onclick="switchTab('stations')">駅登録</button>
+    <button class="tab" onclick="switchTab('settings')">設定</button>
+  </div>
+  
+  <div class="scroll-area">
+
+    <!-- ===== モニター ===== -->
+    <div id="sec-monitor" class="section active">
+
+      <div id="ios-install-banner" class="ios-banner" style="display:none">
+        <svg viewBox="0 0 24 24"><path d="M12 2v13M8 9l4-4 4 4"/><path d="M5 17v2a1 1 0 001 1h12a1 1 0 001-1v-2"/></svg>
+        <div class="ios-banner-text"><strong>ホーム画面に追加すると快適です</strong><br>Safari下部の「共有」→「ホーム画面に追加」でバックグラウンドでも使えます。</div>
+      </div>
+
+      <div class="status-hero">
+        <div class="status-badge badge-idle" id="status-badge">
+          <span class="badge-dot"></span>
+          <span id="badge-text">待機中</span>
+        </div>
+        <div>
+          <span class="dist-num" id="dist-display">--</span>
+          <span class="dist-unit" id="dist-unit" style="display:none">km</span>
+        </div>
+        <div class="status-eta" id="status-eta">目的駅を選んで開始してください</div>
+        <div class="cond-pills" id="cond-pills" style="display:none">
+          <div class="cond-pill">
+            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            <span id="pill-dist">--km以内</span>
+          </div>
+          <div class="cond-pill">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            <span id="pill-time">--分以内</span>
+          </div>
+          <span style="font-size:11px;color:var(--text3)">両方で通知</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">目的駅</div>
+        <select id="dest-select" onchange="onDestChange()">
+          <option value="">駅を選択...</option>
+        </select>
+        <div class="gps-row">
+          <div class="gps-dot" id="gps-dot"></div>
+          <div class="gps-text" id="gps-text">位置情報: 未取得</div>
+          <button class="btn-gps" onclick="getLocation()">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2z" stroke-dasharray="4 2"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+            位置取得
+          </button>
+        </div>
+      </div>
+
+      <div class="card" id="cond-display-card" style="display:none">
+        <div class="card-title">通知条件 (AND)</div>
+        <div class="cond-row">
+          <div class="cond-icon dist">
+            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+          </div>
+          <div class="cond-main">
+            <div class="cond-label">距離しきい値</div>
+            <div class="cond-val">この距離を下回ったら通知</div>
+          </div>
+          <div class="cond-num" id="cv-dist">-- km</div>
+        </div>
+        <div class="cond-row">
+          <div class="cond-icon time">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          </div>
+          <div class="cond-main">
+            <div class="cond-label">時間しきい値</div>
+            <div class="cond-val">この時間を下回ったら通知</div>
+          </div>
+          <div class="cond-num" id="cv-time">-- 分</div>
+        </div>
+      </div>
+
+      <button class="btn-start" id="btn-start" onclick="startMonitor()" disabled>
+        <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8z"/><circle cx="15" cy="5" r="1" fill="currentColor"/></svg>
+        モニタリング開始
+      </button>
+
+      <div class="card" style="margin-top:10px">
+        <div class="card-title">ログ</div>
+        <div id="log-list"><div class="empty">まだログはありません</div></div>
+      </div>
+    </div>
+
+    <!-- ===== 駅登録 ===== -->
+    <div id="sec-stations" class="section">
+      <div class="card">
+        <div class="card-title">駅を検索</div>
+        <input type="text" id="station-search" placeholder="駅名を入力 (例: 犬山)" oninput="searchStation(this.value)" autocomplete="off">
+        <div id="search-results-cont"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">登録済み駅</div>
+        <div id="saved-list"><div class="empty">登録駅がありません</div></div>
+      </div>
+    </div>
+
+    <!-- ===== 設定 ===== -->
+    <div id="sec-settings" class="section">
+      <div class="card">
+        <div class="card-title">通知条件</div>
+        <div class="slider-row">
+          <label>距離しきい値 <span><span id="disp-dist">1.0</span> km以内</span></label>
+          <input type="range" min="0.3" max="5" step="0.1" id="range-dist" oninput="updateSettings()">
+        </div>
+        <div class="slider-row" style="margin-top:14px">
+          <label>時間しきい値 <span><span id="disp-time">3</span> 分以内</span></label>
+          <input type="range" min="1" max="20" step="1" id="range-time" oninput="updateSettings()">
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">通知方法</div>
+        <div class="set-row">
+          <div><div class="set-label">アラーム音</div><div class="set-sub">到着時に音を鳴らす</div></div>
+          <button class="toggle on" id="tog-sound" onclick="toggle(this,'sound')" aria-label="アラーム音"></button>
+        </div>
+        <div class="set-row">
+          <div><div class="set-label">バイブレーション</div><div class="set-sub">対応デバイスで振動</div></div>
+          <button class="toggle on" id="tog-vibrate" onclick="toggle(this,'vibrate')" aria-label="バイブ"></button>
+        </div>
+        <div class="set-row">
+          <div><div class="set-label">ブラウザ通知</div><div class="set-sub">バックグラウンド対応 (許可が必要)</div></div>
+          <button class="toggle" id="tog-push" onclick="reqPush(this)" aria-label="ブラウザ通知"></button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">テスト</div>
+        <button class="btn-test" onclick="testAlert()">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+          テスト通知を鳴らす
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-title">iOSでの使い方</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          1. SafariでこのページをSafariで開く<br>
+          2. 下部「共有ボタン（四角＋矢印）」をタップ<br>
+          3.「ホーム画面に追加」を選択<br>
+          4. アプリとしてインストール完了
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="safe-bottom"></div>
+</div>
+
+<!-- アラートモーダル -->
+<div class="alert-backdrop" id="alert-bd">
+  <div class="alert-modal">
+    <div class="alert-emoji">🔔</div>
+    <div class="alert-h" id="alert-title">まもなく到着！</div>
+    <div class="alert-body" id="alert-body"></div>
+    <button class="alert-ok" onclick="dismissAlert()">確認しました</button>
+  </div>
+</div>
+
+<!-- 駅登録モーダル -->
+<div class="modal-backdrop" id="modal-bd">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-sname"></div>
+    <div class="modal-sub">ラベルを選択してください</div>
+    <div class="label-grid" id="label-grid"></div>
+    <input type="text" id="custom-label" placeholder="カスタムラベル (任意)" style="margin-bottom:0">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-save-m" onclick="saveStation()">登録する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 駅データ =====
+const STATION_DB = [
+  // 名鉄犬山線・河和線・知多新線 (今回のテスト路線)
+  {name:'犬山',line:'名鉄犬山線・小牧線・広見線',lat:35.3836,lng:136.9437,emoji:'🏯'},
+  {name:'犬山遊園',line:'名鉄犬山線・モンキーパーク',lat:35.3818,lng:136.9343,emoji:'🌳'},
+  {name:'扶桑',line:'名鉄犬山線',lat:35.3588,lng:136.9140,emoji:'🚉'},
+  {name:'布袋',line:'名鉄犬山線',lat:35.3452,lng:136.9023,emoji:'🚉'},
+  {name:'江南',line:'名鉄犬山線',lat:35.3317,lng:136.8892,emoji:'🚉'},
+  {name:'柏森',line:'名鉄犬山線',lat:35.3160,lng:136.8837,emoji:'🚉'},
+  {name:'扶桑(名鉄)',line:'名鉄犬山線',lat:35.3588,lng:136.9140,emoji:'🚉'},
+  {name:'岩倉',line:'名鉄犬山線',lat:35.2790,lng:136.8710,emoji:'🚉'},
+  {name:'石仏',line:'名鉄犬山線',lat:35.2614,lng:136.8638,emoji:'🚉'},
+  {name:'西春',line:'名鉄犬山線',lat:35.2498,lng:136.8628,emoji:'🚉'},
+  {name:'徳重・名古屋芸大',line:'名鉄犬山線',lat:35.2396,lng:136.8594,emoji:'🚉'},
+  {name:'大山寺',line:'名鉄犬山線',lat:35.2290,lng:136.8576,emoji:'🚉'},
+  {name:'上小田井',line:'名鉄犬山線・地下鉄鶴舞線',lat:35.2119,lng:136.8733,emoji:'🚉'},
+  {name:'西枇杷島',line:'名鉄名古屋本線',lat:35.2001,lng:136.8625,emoji:'🚉'},
+  {name:'名鉄名古屋',line:'名鉄各線',lat:35.1706,lng:136.8816,emoji:'🏙'},
+  {name:'神宮前',line:'名鉄名古屋本線・常滑線',lat:35.1327,lng:136.8991,emoji:'⛩'},
+  {name:'大江',line:'名鉄常滑線',lat:35.1088,lng:136.9085,emoji:'🚉'},
+  {name:'太田川',line:'名鉄河和線・知多新線',lat:35.0427,lng:136.9174,emoji:'🌊'},
+  {name:'寺本',line:'名鉄河和線',lat:35.0235,lng:136.9188,emoji:'🚉'},
+  {name:'朝倉',line:'名鉄河和線',lat:35.0090,lng:136.9202,emoji:'🚉'},
+  {name:'古見',line:'名鉄河和線',lat:34.9936,lng:136.9231,emoji:'🚉'},
+  {name:'知多半田',line:'名鉄河和線',lat:34.9748,lng:136.9262,emoji:'🚉'},
+  {name:'半田口',line:'名鉄河和線',lat:34.9607,lng:136.9277,emoji:'🚉'},
+  {name:'住吉町',line:'名鉄河和線',lat:34.9481,lng:136.9294,emoji:'🚉'},
+  {name:'知多武豊',line:'名鉄河和線',lat:34.9341,lng:136.9336,emoji:'🚉'},
+  {name:'富貴',line:'名鉄河和線・知多新線',lat:34.9093,lng:136.9389,emoji:'🚉'},
+  {name:'河和',line:'名鉄河和線',lat:34.8752,lng:136.9448,emoji:'🚉'},
+  // JR・地下鉄・その他名古屋圏
+  {name:'名古屋',line:'JR・地下鉄・近鉄',lat:35.1706,lng:136.8816,emoji:'🏙'},
+  {name:'金山',line:'JR・名鉄・地下鉄',lat:35.1438,lng:136.8972,emoji:'🚉'},
+  {name:'大府',line:'JR東海道・武豊線',lat:35.0109,lng:136.9708,emoji:'🚉'},
+  {name:'岐阜',line:'JR・名鉄',lat:35.4116,lng:136.7600,emoji:'🏯'},
+  {name:'豊橋',line:'JR・名鉄',lat:34.7699,lng:137.3910,emoji:'🚉'},
+];
+
+const LABELS = ['🏠 自宅','🎓 学校','🏢 職場','🏥 病院','🚉 駅','📍 その他'];
+const LABEL_NAMES = ['自宅','学校','職場','病院','駅','その他'];
+
+let saved = [];
+let settings = {dist:1.0, time:3, sound:true, vibrate:true, push:false};
+let monitoring = false;
+let watchId = null;
+let userLat = null, userLng = null;
+let destStation = null;
+let pendingStation = null;
+let selectedLabel = null;
+let logs = [];
+let alarmTriggered = false;
+let audioCtx = null;
+let monitorInterval = null;
+
+// ストレージ
+function loadData(){
+  try{
+    const s=localStorage.getItem('nt_stations');
+    if(s) saved=JSON.parse(s);
+    const c=localStorage.getItem('nt_settings');
+    if(c) settings=Object.assign(settings,JSON.parse(c));
+  }catch(e){}
+}
+function saveData(){
+  localStorage.setItem('nt_stations',JSON.stringify(saved));
+  localStorage.setItem('nt_settings',JSON.stringify(settings));
+}
+
+// タブ切り替え
+function switchTab(t){
+  ['monitor','stations','settings'].forEach((id,i)=>{
+    document.querySelectorAll('.tab')[i].classList.toggle('active',id===t);
+    document.getElementById('sec-'+id).classList.toggle('active',id===t);
+  });
+}
+
+// ===== 駅登録 =====
+function renderSaved(){
+  const el=document.getElementById('saved-list');
+  const sel=document.getElementById('dest-select');
+  sel.innerHTML='<option value="">駅を選択...</option>';
+  if(!saved.length){el.innerHTML='<div class="empty">登録駅がありません</div>';return;}
+  el.innerHTML=saved.map((s,i)=>`
+    <div class="station-item">
+      <div class="st-icon" style="background:var(--green-bg);font-size:20px">${s.emoji||'🚉'}</div>
+      <div style="flex:1;min-width:0">
+        <div class="st-name">${s.name}駅</div>
+        <div class="st-meta">${s.label||'未分類'} · ${s.line}</div>
+      </div>
+      <div class="st-count">使用 ${s.count||0}回</div>
+      <button class="btn-del" onclick="delStation(${i})" aria-label="削除">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+      </button>
+    </div>`).join('');
+  saved.forEach(s=>{
+    const o=document.createElement('option');
+    o.value=s.name;o.textContent=`${s.name}駅 (${s.label||'未分類'})`;
+    sel.appendChild(o);
+  });
+}
+
+function delStation(i){
+  if(!confirm(`「${saved[i].name}駅」を削除しますか？`))return;
+  saved.splice(i,1);saveData();renderSaved();
+}
+
+function searchStation(q){
+  const el=document.getElementById('search-results-cont');
+  if(!q.trim()){el.innerHTML='';return;}
+  const res=STATION_DB.filter(s=>s.name.includes(q));
+  if(!res.length){el.innerHTML='<div style="font-size:13px;color:var(--text3);padding:10px 0">見つかりませんでした</div>';return;}
+  el.innerHTML='<div class="search-results-list">'+res.map(s=>`
+    <div class="sr-item" onclick="openModal('${s.name}')">
+      <span style="font-size:20px;margin-right:10px">${s.emoji||'🚉'}</span>
+      <span class="sr-name">${s.name}駅</span>
+      <span class="sr-line">${s.line}</span>
+    </div>`).join('')+'</div>';
+}
+
+function openModal(name){
+  pendingStation=STATION_DB.find(s=>s.name===name);
+  selectedLabel=null;
+  document.getElementById('modal-sname').textContent=`${name}駅`;
+  document.getElementById('custom-label').value='';
+  document.getElementById('label-grid').innerHTML=LABELS.map((l,i)=>`<div class="label-chip" onclick="selLabel(this,'${LABEL_NAMES[i]}')">${l}</div>`).join('');
+  document.getElementById('modal-bd').classList.add('show');
+}
+function selLabel(el,l){
+  document.querySelectorAll('.label-chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');selectedLabel=l;
+}
+function closeModal(){document.getElementById('modal-bd').classList.remove('show');}
+function saveStation(){
+  if(!pendingStation)return;
+  const custom=document.getElementById('custom-label').value.trim();
+  const label=custom||selectedLabel||'その他';
+  const idx=saved.findIndex(s=>s.name===pendingStation.name);
+  if(idx>=0){saved[idx].label=label;}
+  else{saved.push({...pendingStation,label,count:0});}
+  saved.sort((a,b)=>(b.count||0)-(a.count||0));
+  saveData();closeModal();
+  document.getElementById('station-search').value='';
+  document.getElementById('search-results-cont').innerHTML='';
+  renderSaved();
+  addLog(`「${pendingStation.name}駅」を登録`);
+}
+
+// ===== 設定 =====
+function initSettings(){
+  document.getElementById('range-dist').value=settings.dist;
+  document.getElementById('range-time').value=settings.time;
+  document.getElementById('disp-dist').textContent=settings.dist.toFixed(1);
+  document.getElementById('disp-time').textContent=settings.time;
+  document.getElementById('tog-sound').classList.toggle('on',settings.sound);
+  document.getElementById('tog-vibrate').classList.toggle('on',settings.vibrate);
+  document.getElementById('tog-push').classList.toggle('on',settings.push);
+}
+function updateSettings(){
+  settings.dist=parseFloat(document.getElementById('range-dist').value);
+  settings.time=parseInt(document.getElementById('range-time').value);
+  document.getElementById('disp-dist').textContent=settings.dist.toFixed(1);
+  document.getElementById('disp-time').textContent=settings.time;
+  saveData();
+  if(destStation){updateCondDisplay();}
+}
+function toggle(btn,key){
+  btn.classList.toggle('on');
+  settings[key]=btn.classList.contains('on');
+  saveData();
+}
+function reqPush(btn){
+  if(!('Notification' in window)){alert('このブラウザはPush通知に対応していません');return;}
+  Notification.requestPermission().then(p=>{
+    settings.push=(p==='granted');
+    btn.classList.toggle('on',settings.push);
+    saveData();
+    if(p!=='granted') alert('通知が許可されませんでした。設定から許可してください。');
+  });
+}
+
+function updateCondDisplay(){
+  document.getElementById('cv-dist').textContent=settings.dist.toFixed(1)+' km';
+  document.getElementById('cv-time').textContent=settings.time+' 分';
+  document.getElementById('pill-dist').textContent=settings.dist.toFixed(1)+'km以内';
+  document.getElementById('pill-time').textContent=settings.time+'分以内';
+  document.getElementById('cond-display-card').style.display='';
+  document.getElementById('cond-pills').style.display='flex';
+}
+
+// ===== 位置情報 =====
+function getLocation(){
+  const dot=document.getElementById('gps-dot');
+  const txt=document.getElementById('gps-text');
+  txt.textContent='取得中...';
+  if(!navigator.geolocation){txt.textContent='位置情報: 非対応';return;}
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      userLat=pos.coords.latitude;userLng=pos.coords.longitude;
+      dot.className='gps-dot ok';
+      txt.textContent=`取得済み (精度±${Math.round(pos.coords.accuracy)}m)`;
+      checkStartable();
+      if(monitoring&&destStation) updateDistance();
+    },
+    err=>{
+      txt.textContent='取得失敗: '+getGPSError(err);
+      dot.className='gps-dot';
+    },
+    {enableHighAccuracy:true, timeout:15000, maximumAge:0}
+  );
+}
+function getGPSError(e){
+  if(e.code===1) return '位置情報の使用を許可してください';
+  if(e.code===2) return '電波が弱いか圏外です';
+  if(e.code===3) return 'タイムアウトしました';
+  return e.message;
+}
+
+function haversine(la1,lo1,la2,lo2){
+  const R=6371,d2r=Math.PI/180;
+  const dLa=(la2-la1)*d2r,dLo=(lo2-lo1)*d2r;
+  const a=Math.sin(dLa/2)**2+Math.cos(la1*d2r)*Math.cos(la2*d2r)*Math.sin(dLo/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+// ===== モニタリング =====
+function onDestChange(){
+  const v=document.getElementById('dest-select').value;
+  destStation=saved.find(s=>s.name===v)||null;
+  if(destStation){
+    document.getElementById('dest-header-sub').textContent='目的: '+destStation.name+'駅';
+    updateCondDisplay();
+  } else {
+    document.getElementById('dest-header-sub').textContent='目的駅を選択してください';
+    document.getElementById('cond-display-card').style.display='none';
+    document.getElementById('cond-pills').style.display='none';
+  }
+  checkStartable();
+}
+
+function checkStartable(){
+  document.getElementById('btn-start').disabled=!(destStation && userLat);
+}
+
+function startMonitor(){
+  if(!destStation||!userLat) return;
+  monitoring=true;alarmTriggered=false;
+  // UI切り替え
+  const btnStart=document.getElementById('btn-start');
+  btnStart.style.display='none';
+  const btnStop=document.createElement('button');
+  btnStop.className='btn-stop';btnStop.id='btn-stop';
+  btnStop.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> 停止する';
+  btnStop.onclick=stopMonitor;
+  btnStart.insertAdjacentElement('afterend',btnStop);
+  // バッジ
+  document.getElementById('status-badge').className='status-badge badge-active';
+  document.getElementById('badge-text').textContent='監視中';
+  // 使用回数
+  const idx=saved.findIndex(s=>s.name===destStation.name);
+  if(idx>=0){saved[idx].count=(saved[idx].count||0)+1;saveData();}
+  addLog(`開始 → ${destStation.name}駅`);
+  // GPS監視開始
+  updateDistance();
+  if(navigator.geolocation){
+    watchId=navigator.geolocation.watchPosition(
+      pos=>{
+        userLat=pos.coords.latitude;userLng=pos.coords.longitude;
+        document.getElementById('gps-dot').className='gps-dot ok';
+        document.getElementById('gps-text').textContent=`更新中 (±${Math.round(pos.coords.accuracy)}m)`;
+        updateDistance();
+      },
+      err=>{document.getElementById('gps-text').textContent='GPS: '+getGPSError(err);},
+      {enableHighAccuracy:true, timeout:30000, maximumAge:5000}
+    );
+  }
+  monitorInterval=setInterval(updateDistance,20000);
+  // Wake Lock (Safariは非対応だが試みる)
+  if('wakeLock' in navigator){
+    navigator.wakeLock.request('screen').catch(()=>{});
+  }
+}
+
+function stopMonitor(){
+  monitoring=false;
+  if(watchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(watchId);watchId=null;}
+  clearInterval(monitorInterval);
+  document.getElementById('btn-start').style.display='';
+  const s=document.getElementById('btn-stop');if(s)s.remove();
+  document.getElementById('status-badge').className='status-badge badge-idle';
+  document.getElementById('badge-text').textContent='待機中';
+  document.getElementById('dist-display').textContent='--';
+  document.getElementById('dist-unit').style.display='none';
+  document.getElementById('status-eta').textContent='目的駅を選んで開始してください';
+  addLog('停止');
+}
+
+function updateDistance(){
+  if(!userLat||!destStation||!monitoring) return;
+  const d=haversine(userLat,userLng,destStation.lat,destStation.lng);
+  const speed=0.9; // 電車平均速度想定 km/min
+  const eta=d/speed;
+  document.getElementById('dist-display').textContent=d.toFixed(2);
+  document.getElementById('dist-unit').style.display='';
+  document.getElementById('status-eta').textContent=`${destStation.name}駅まで約 ${Math.round(eta)} 分`;
+  addLog(`${destStation.name}駅まで ${d.toFixed(2)}km / 約${Math.round(eta)}分`);
+  // 通知判定 (AND条件)
+  if(d<=settings.dist && eta<=settings.time && !alarmTriggered){
+    alarmTriggered=true;
+    triggerAlert(destStation.name,d,Math.round(eta));
+  }
+}
+
+// ===== アラート =====
+function triggerAlert(name,dist,eta){
+  document.getElementById('alert-title').textContent=`${name}駅にまもなく到着！`;
+  document.getElementById('alert-body').innerHTML=
+    `あと約 <strong>${dist.toFixed(2)}km</strong> / <strong>${eta}分</strong><br>降車の準備をしてください。`;
+  document.getElementById('alert-bd').classList.add('show');
+  if(settings.sound) playAlarm();
+  if(settings.vibrate && navigator.vibrate) navigator.vibrate([500,150,500,150,500]);
+  if(settings.push && Notification.permission==='granted'){
+    new Notification(`🔔 ${name}駅にまもなく到着`,{
+      body:`あと約${dist.toFixed(2)}km / ${eta}分\n降車の準備をしてください。`
+    });
+  }
+  addLog(`⚠️ アラート発動! ${name}駅まで${dist.toFixed(2)}km`);
+}
+
+function dismissAlert(){document.getElementById('alert-bd').classList.remove('show');}
+
+function playAlarm(){
+  try{
+    if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const beeps=[0,0.35,0.7,1.05,1.4];
+    beeps.forEach(delay=>{
+      const o=audioCtx.createOscillator();
+      const g=audioCtx.createGain();
+      o.connect(g);g.connect(audioCtx.destination);
+      o.frequency.value=880;o.type='sine';
+      const t=audioCtx.currentTime+delay;
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(0.5,t+0.05);
+      g.gain.linearRampToValueAtTime(0,t+0.28);
+      o.start(t);o.stop(t+0.3);
+    });
+  }catch(e){}
+}
+
+function testAlert(){
+  switchTab('monitor');
+  playAlarm();
+  if(settings.vibrate && navigator.vibrate) navigator.vibrate([300,100,300]);
+  document.getElementById('alert-title').textContent='テスト通知';
+  document.getElementById('alert-body').innerHTML='音・振動・表示を確認してください。<br><strong>正常に動作しています。</strong>';
+  document.getElementById('alert-bd').classList.add('show');
+  addLog('テスト通知を実行');
+}
+
+// ===== ログ =====
+function addLog(msg){
+  const now=new Date();
+  const t=`${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  logs.unshift({t,msg});
+  if(logs.length>30) logs.pop();
+  const el=document.getElementById('log-list');
+  el.innerHTML=logs.map(l=>`<div class="log-item"><span class="log-time">${l.t}</span><span class="log-text">${l.msg}</span></div>`).join('');
+}
+
+// ===== iOS判定・バナー =====
+function detectIOS(){
+  const ua=navigator.userAgent;
+  const isIOS=/iphone|ipad|ipod/i.test(ua);
+  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+  if(isIOS && !isStandalone){
+    document.getElementById('ios-install-banner').style.display='flex';
+  }
+}
+
+// ===== 初期化 =====
+function init(){
+  loadData();
+  initSettings();
+  renderSaved();
+  detectIOS();
+  // AudioContext を最初のタップで初期化 (iOS対応)
+  document.addEventListener('touchstart',()=>{
+    if(!audioCtx){
+      try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}
+    }
+  },{once:false,passive:true});
+}
+init();
+</script>
+</body>
+</html>
